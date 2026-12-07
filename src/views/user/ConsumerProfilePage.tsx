@@ -14,6 +14,7 @@ import { ProfileSidebar } from "./components/profile/ProfileSidebar";
 import { ProfileInfoTab } from "./components/profile/ProfileInfoTab";
 import { ProfileDocumentsTab } from "./components/profile/ProfileDocumentsTab";
 import { ProfileSettingsTab } from "./components/profile/ProfileSettingsTab";
+import { useHasMounted } from "@/hooks/use-has-mounted";
 
 function ProfileSkeleton() {
   return (
@@ -77,11 +78,14 @@ export default function ConsumerProfilePage() {
 
   const authModalTriggered = useRef(false);
 
-  const { data: userResponse, isLoading } = useQuery({
+  // Stay in the loading state until hydration is done so the first client render matches the server HTML.
+  const hasMounted = useHasMounted();
+  const { data: userResponse, isPending: isUserPending } = useQuery({
     queryKey: ["userProfile"],
     queryFn: authApi.getMe,
     retry: false,
   });
+  const isLoading = !hasMounted || isUserPending;
 
   // Force login modal if user is unauthenticated
   useEffect(() => {

@@ -11,6 +11,7 @@ import { X, ShoppingCart, Lock, Shield, Tag, LogIn, Loader2, Sparkles } from "lu
 import { toast } from "sonner";
 import { cartApi } from "@/lib/api/cart";
 import { authApi } from "@/lib/api/auth";
+import { useHasMounted } from "@/hooks/use-has-mounted";
 
 export default function CartPage() {
   const router = useRouter();
@@ -20,19 +21,24 @@ export default function CartPage() {
   const [couponApplied, setCouponApplied] = useState(false);
 
   // Live cart query
-  const { data: cartResponse, isLoading: isCartLoading } = useQuery({
+  // Stay in the loading state until hydration is done so the first client render matches the server HTML.
+  const hasMounted = useHasMounted();
+
+  const { data: cartResponse, isPending: isCartPending } = useQuery({
     queryKey: ["cart"],
     queryFn: () => cartApi.getCart(),
   });
 
   // User profile query
-  const { data: userResponse, isLoading: isUserLoading } = useQuery({
+  const { data: userResponse, isPending: isUserPending } = useQuery({
     queryKey: ["userProfile"],
     queryFn: authApi.getMe,
     retry: false,
   });
 
-  const user = userResponse?.data;
+  const isCartLoading = !hasMounted || isCartPending;
+  const isUserLoading = !hasMounted || isUserPending;
+  const user = hasMounted ? userResponse?.data : undefined;
   const items = cartResponse?.data?.items || [];
 
   // Auto open login modal if ?auth=login query parameter is present and user is not authenticated
