@@ -8,7 +8,7 @@ test.describe("public user app", () => {
     await expect(page.getByRole("link", { name: /View All Packages/i })).toBeVisible();
   });
 
-  test("header navigates to tests, packages, and labs", async ({ page }) => {
+  test("header navigates to tests, packages, consultation and support", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation");
     await nav.getByRole("link", { name: "Tests", exact: true }).click();
@@ -17,8 +17,11 @@ test.describe("public user app", () => {
     await nav.getByRole("link", { name: "Packages", exact: true }).click();
     await expect(page).toHaveURL(/\/packages/);
 
-    await nav.getByRole("link", { name: "Labs", exact: true }).click();
-    await expect(page).toHaveURL(/\/labs/);
+    await nav.getByRole("link", { name: "Consultation", exact: true }).click();
+    await expect(page).toHaveURL(/\/consultation/);
+
+    await nav.getByRole("link", { name: "Support", exact: true }).click();
+    await expect(page).toHaveURL(/\/support/);
   });
 
   test("consultation and support pages load", async ({ page }) => {
